@@ -34,7 +34,7 @@ in
 
     appId = lib.mkOption {
       type = lib.types.str;
-      description = "ID of the reviewer's GitHub App.";
+      description = "Client ID (or App ID) of the reviewer's GitHub App.";
     };
 
     installation = lib.mkOption {
