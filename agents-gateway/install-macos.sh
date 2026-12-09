@@ -18,7 +18,7 @@ umask 022
 
 SERVICE=${SERVICE:-nextbillion-agents-gateway}  # account _$SERVICE, launchd label ai.nextbillion.agents-gateway
 AGENT_USER=${AGENT_USER:-raft-nextbillion}     # the account the agents run as
-APP_ID=${APP_ID:-5724585}                      # GitHub App nb-agents-gateway
+APP_ID=${APP_ID:-Iv23licEAOVVKGAYwdKm}         # client ID of the GitHub App nb-agents-gateway
 INSTALLATION=${INSTALLATION:-nextbillion-ai}
 COMMIT_EMAIL=${COMMIT_EMAIL:-agents@nextbillion.ai}
 DIST=${DIST:-https://raw.githubusercontent.com/nextbillion-ai/agents-dist/main/agents-gateway}
