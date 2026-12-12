@@ -112,21 +112,27 @@ WRAPPER
   install -m 755 -o root -g wheel "$tmp/$name" "$PREFIX/libexec/$name"
 done
 
-say "Putting the wrappers first on $AGENT_USER's PATH ($AGENT_HOME/.zshrc)"
-zshrc=$AGENT_HOME/.zshrc
+# Both files: login shells (zsh -lc, as agents run commands) read ~/.zprofile
+# after /etc/zprofile, whose path_helper moves /usr/bin and /opt/homebrew/bin
+# first, and never read ~/.zshrc; interactive shells read ~/.zshrc last.
+say "Putting the wrappers first on $AGENT_USER's PATH ($AGENT_HOME/.zprofile, .zshrc)"
 begin="# >>> $SERVICE >>>"
 end="# <<< $SERVICE <<<"
-touch "$zshrc"
-# Last in the file, so nothing after it puts another git first.
-sed -i '' "/^$begin\$/,/^$end\$/d" "$zshrc"
-cat >>"$zshrc" <<BLOCK
+for rc in "$AGENT_HOME/.zprofile" "$AGENT_HOME/.zshrc"; do
+  touch "$rc"
+  # Last in the file, so nothing after it puts another git first.
+  sed -i '' "/^$begin\$/,/^$end\$/d" "$rc"
+  # The block starts on a line of its own even if the file doesn't end in one.
+  [ -z "$(tail -c 1 "$rc")" ] || echo >>"$rc"
+  cat >>"$rc" <<BLOCK
 $begin
 # git and gh through agents-gateway (GitHub App tokens, per-agent attribution).
 # Written by its macOS installer; restart raft-computer after changing.
 export PATH="$PREFIX/libexec:\$PATH"
 $end
 BLOCK
-chown "$AGENT_USER" "$zshrc"
+  chown "$AGENT_USER" "$rc"
+done
 
 say "launchd daemon $LABEL"
 cat >"$tmp/plist" <<PLIST

@@ -1,10 +1,10 @@
 {
-  "rev": "feb4dd0e7be8f96172b10df79ce9d59f029bd599",
-  "version": "feb4dd0e7be8",
-  "url": "https://github.com/nextbillion-ai/agents-dist/releases/download/agents-gateway-feb4dd0e7be8/agents-gateway-linux-amd64",
-  "hash": "sha256-EWL+VgokAwgj6p4xvwLVsK1MPLiDdZyQ7V8K9GOhWEE=",
+  "rev": "c57a4c9472669375db71cd18c1cc06343dc35448",
+  "version": "c57a4c947266",
+  "url": "https://github.com/nextbillion-ai/agents-dist/releases/download/agents-gateway-c57a4c947266/agents-gateway-linux-amd64",
+  "hash": "sha256-kaqrwyCyVGiNhtJcMv22zUHjBr/aFdye9UBV2LHyVew=",
   "darwin_arm64": {
-    "url": "https://github.com/nextbillion-ai/agents-dist/releases/download/agents-gateway-feb4dd0e7be8/agents-gateway-darwin-arm64",
-    "hash": "sha256-Ep9HScIJfF4iaLUqEZQuahWuyNgGf1mQszlQIBfk7IM="
+    "url": "https://github.com/nextbillion-ai/agents-dist/releases/download/agents-gateway-c57a4c947266/agents-gateway-darwin-arm64",
+    "hash": "sha256-Ajs8BvkD4q8Dj9S1QTBhavQM4j14DX1RUJwry8H2p3E="
   }
 }
