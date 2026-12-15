@@ -9,29 +9,56 @@
 #   curl -fsSL https://raw.githubusercontent.com/nextbillion-ai/agents-dist/main/agents-gateway/install-macos.sh | sudo bash
 #
 # It installs the latest release on nextbillion-ai/agents-dist (checking its
-# hash). Rerun it to upgrade. Settings are the variables below; override one
-# with e.g. `sudo AGENT_USER=other bash install-macos.sh`.
+# hash). To update later: `sudo agents-gateway update`, which reruns this
+# script. Settings are the variables below (a rerun keeps the installed
+# daemon's); override one with e.g.
+# `sudo AGENT_USER=other bash install-macos.sh` (or `sudo AGENT_USER=other
+# agents-gateway update`).
 set -euo pipefail
 # sudo keeps a stricter umask of the admin's (e.g. 077), which would make
 # the directories created below unreadable to the service and the agents.
 umask 022
 
-SERVICE=${SERVICE:-nextbillion-agents-gateway}  # account _$SERVICE, launchd label ai.nextbillion.agents-gateway
+LABEL=ai.nextbillion.agents-gateway
+PLIST=/Library/LaunchDaemons/$LABEL.plist
+# prev FLAG: the value the installed daemon has for FLAG, so a rerun (and
+# `agents-gateway update`) keeps what an earlier run was told.
+prev() {
+  [ -f "$PLIST" ] || return 0
+  local i=0 a
+  while a=$(/usr/libexec/PlistBuddy -c "Print :ProgramArguments:$i" "$PLIST" 2>/dev/null); do
+    if [ "$a" = "$1" ]; then
+      /usr/libexec/PlistBuddy -c "Print :ProgramArguments:$((i + 1))" "$PLIST" 2>/dev/null || true
+      return 0
+    fi
+    i=$((i + 1))
+  done
+}
+
+# The installed daemon runs as _$SERVICE.
+if [ -z "${SERVICE:-}" ] && [ -f "$PLIST" ]; then
+  SERVICE=$(/usr/libexec/PlistBuddy -c "Print :UserName" "$PLIST" 2>/dev/null || true)
+  SERVICE=${SERVICE#_}
+fi
+SERVICE=${SERVICE:-nextbillion-agents-gateway}  # account _$SERVICE
+# Unless given, the installed daemon's value, else the default.
+AGENT_USER=${AGENT_USER:-$(prev --allow-user)}
 AGENT_USER=${AGENT_USER:-raft-nextbillion}     # the account the agents run as
+APP_ID=${APP_ID:-$(prev --app-id)}
 APP_ID=${APP_ID:-Iv23licEAOVVKGAYwdKm}         # client ID of the GitHub App nb-agents-gateway
+INSTALLATION=${INSTALLATION:-$(prev --installation)}
 INSTALLATION=${INSTALLATION:-nextbillion-ai}
+COMMIT_EMAIL=${COMMIT_EMAIL:-$(prev --commit-email)}
 COMMIT_EMAIL=${COMMIT_EMAIL:-agents@nextbillion.ai}
 DIST=${DIST:-https://raw.githubusercontent.com/nextbillion-ai/agents-dist/main/agents-gateway}
 
 ACCOUNT=_$SERVICE
-LABEL=ai.nextbillion.agents-gateway
 PREFIX=/usr/local/$SERVICE                 # bin/agents-gateway, libexec/{git,gh}: root-owned
 STATE=/usr/local/var/lib/$SERVICE          # 0700, the account's: github-app-private-key.pem
 RUN=/usr/local/var/run/$SERVICE            # 0755, the account's: gateway.sock
 LOG=/usr/local/var/log/$SERVICE.log
 KEY=$STATE/github-app-private-key.pem
 SOCKET=$RUN/gateway.sock
-PLIST=/Library/LaunchDaemons/$LABEL.plist
 
 say() { printf '==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -94,6 +121,10 @@ install -d -m 755 -o root -g wheel "$PREFIX" "$PREFIX/bin" "$PREFIX/libexec" /us
 # Also when an earlier run (or another installer) made them with a stricter mode.
 chmod 755 /usr/local/var /usr/local/var/lib /usr/local/var/run /usr/local/var/log
 install -m 755 -o root -g wheel "$tmp/agents-gateway" "$PREFIX/bin/agents-gateway"
+# On every account's PATH (/etc/paths), for `sudo agents-gateway update`.
+# mkdir, not install -d: that resets the mode of an existing directory.
+mkdir -p /usr/local/bin
+ln -sfn "$PREFIX/bin/agents-gateway" /usr/local/bin/agents-gateway
 install -d -m 700 -o "$ACCOUNT" -g "$ACCOUNT" "$STATE"
 install -d -m 755 -o "$ACCOUNT" -g "$ACCOUNT" "$RUN"
 touch "$LOG" && chown "$ACCOUNT:$ACCOUNT" "$LOG" && chmod 644 "$LOG"
